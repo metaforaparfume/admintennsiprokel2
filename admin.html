@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TennisPro Admin — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,600;0,700;1,300&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<!-- ════════════════ LOGIN GATE ════════════════ -->
+<div id="loginGate">
+  <div class="login-box">
+    <div class="login-mark">🎾</div>
+    <div class="login-title">TENNISPRO ADMIN</div>
+    <div class="login-sub">Masuk untuk mengelola booking, refund &amp; member</div>
+
+    <div class="login-error" id="loginError"></div>
+
+    <div class="login-field">
+      <label>Email Admin</label>
+      <input type="email" id="adminEmail" placeholder="admin@tennispro.com" onkeydown="if(event.key==='Enter') document.getElementById('adminPassword').focus()">
+    </div>
+    <div class="login-field">
+      <label>Password</label>
+      <input type="password" id="adminPassword" placeholder="••••••••" onkeydown="if(event.key==='Enter') handleAdminLogin()">
+    </div>
+
+    <button class="login-btn" id="loginBtn" onclick="handleAdminLogin()">Masuk Dashboard</button>
+
+    <div class="login-hint">
+      Akses dibatasi hanya untuk akun di koleksi Firestore <strong>"admins"</strong>. Belum ada akun admin? Tambahkan dokumen manual di Firebase Console dengan field <code>email</code>, <code>password</code>, dan <code>nama</code>.
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ APP SHELL ════════════════ -->
+<div id="adminApp">
+
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-mark">🎾</div>
+      <div class="sidebar-brand-text">
+        <div class="b1">TENNISPRO</div>
+        <div class="b2">Admin Panel</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Utama</div>
+      <div class="nav-item active" data-page="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" data-page="bookings">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"></rect><line x1="3" y1="9.5" x2="21" y2="9.5"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="16" y1="2" x2="16" y2="6"></line><path d="m9 15 2 2 4-4"></path></svg>
+        Booking
+        <span class="nav-badge" id="navBadgeBookings"></span>
+      </div>
+      <div class="nav-item" data-page="refunds">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="2.5"></rect><line x1="2.5" y1="10.5" x2="21.5" y2="10.5"></line><path d="M6 15h4"></path></svg>
+        Pusat Refund
+        <span class="nav-badge" id="navBadgeRefunds"></span>
+      </div>
+
+      <div class="nav-section-label">Anggota</div>
+      <div class="nav-item" data-page="membership">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"></rect><circle cx="8" cy="11" r="2.2"></circle><path d="M5.5 16.5c0-1.7 1.2-2.8 2.5-2.8s2.5 1.1 2.5 2.8"></path><line x1="14.5" y1="9.5" x2="18.5" y2="9.5"></line><line x1="14.5" y1="13" x2="18.5" y2="13"></line></svg>
+        Membership
+      </div>
+      <div class="nav-item" data-page="customers">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V21"></path><circle cx="10" cy="7.5" r="4"></circle><path d="M21 21v-1.5a4 4 0 0 0-3-3.87"></path><path d="M15.5 3.6a4 4 0 0 1 0 7.8"></path></svg>
+        Pelanggan
+      </div>
+
+      <div class="nav-section-label">Operasional</div>
+      <div class="nav-item" data-page="schedule">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"></rect><line x1="3" y1="9.5" x2="21" y2="9.5"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="16" y1="2" x2="16" y2="6"></line><circle cx="15.5" cy="15.5" r="3.3"></circle><path d="M15.5 14v1.6l1.1 1"></path></svg>
+        Jadwal Lapangan
+      </div>
+      <div class="nav-item" data-page="analytics">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="13"></line><line x1="11" y1="21" x2="11" y2="7"></line><line x1="18" y1="21" x2="18" y2="11"></line><line x1="2.5" y1="21" x2="21.5" y2="21"></line></svg>
+        Analitik
+      </div>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="sidebar-admin">
+        <div class="sidebar-admin-avatar" id="adminAvatar">A</div>
+        <div>
+          <div class="sidebar-admin-name" id="adminNameLabel">Admin</div>
+          <div class="sidebar-admin-role">Pengelola Akademi</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="handleAdminLogout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        Keluar
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div>
+        <div class="topbar-title" id="topbarTitle">Dashboard</div>
+        <div class="topbar-sub" id="topbarSub">Ringkasan operasional TennisPro Academy</div>
+      </div>
+      <div class="topbar-right">
+        <div class="live-clock">
+          <div class="time"><span class="live-dot"></span><span id="clockTime">--:--:--</span></div>
+          <div class="date" id="clockDate">—</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-scroll">
+
+      <!-- ═══════ DASHBOARD ═══════ -->
+      <section class="page active" id="page-dashboard">
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg></div>
+            </div>
+            <div class="kpi-value" id="kpiRevenue">Rp 0</div>
+            <div class="kpi-label">Pendapatan Bulan Ini</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 15 2 2 4-4"></path><rect x="3" y="4" width="18" height="17" rx="2.5"></rect><line x1="3" y1="9.5" x2="21" y2="9.5"></line></svg></div>
+            </div>
+            <div class="kpi-value" id="kpiActiveBookings">0</div>
+            <div class="kpi-label">Booking Terkonfirmasi</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V21"></path><circle cx="10" cy="7.5" r="4"></circle></svg></div>
+            </div>
+            <div class="kpi-value" id="kpiMembers">0</div>
+            <div class="kpi-label">Member Aktif</div>
+          </div>
+          <div class="kpi-card alert">
+            <div class="kpi-top">
+              <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.5 14a8.5 8.5 0 1 0 2-9L1 10"></path></svg></div>
+            </div>
+            <div class="kpi-value" id="kpiRefundPending">Rp 0</div>
+            <div class="kpi-label" id="kpiRefundLabel">Refund Tertunda</div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-head-title">🎾 Live Court Grid</div>
+                <div class="panel-head-sub">Okupansi lapangan untuk weekend mendatang</div>
+              </div>
+              <div class="court-grid-tabs">
+                <div class="court-grid-tab active" id="tabSabtu" onclick="switchGridDay('Sabtu')">Sabtu</div>
+                <div class="court-grid-tab" id="tabMinggu" onclick="switchGridDay('Minggu')">Minggu</div>
+              </div>
+            </div>
+            <div class="court-grid-wrap">
+              <div class="court-grid" id="courtGrid"></div>
+            </div>
+            <div class="cg-legend">
+              <div class="cg-legend-item"><span class="cg-legend-dot" style="background:rgba(232,25,46,0.5); border:1px solid rgba(232,25,46,0.6);"></span>Terisi</div>
+              <div class="cg-legend-item"><span class="cg-legend-dot" style="background:rgba(255,255,255,0.02); border:1px solid var(--border);"></span>Kosong</div>
+              <div class="cg-legend-item"><span class="cg-legend-dot" style="background:rgba(255,255,255,0.015); border:1px solid var(--border);"></span>Dibatalkan</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-head-title">⚡ Aktivitas Terbaru</div>
+                <div class="panel-head-sub">Update real-time</div>
+              </div>
+            </div>
+            <div class="activity-list" id="activityList">
+              <div class="activity-empty">Memuat aktivitas…</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════ BOOKING MANAGEMENT ═══════ -->
+      <section class="page" id="page-bookings">
+        <div class="panel">
+          <div class="toolbar">
+            <div class="search-input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line></svg>
+              <input type="text" class="search-input" id="bookingSearch" placeholder="Cari nama, email, atau ID booking..." oninput="renderBookingsTable()">
+            </div>
+            <select class="filter-select" id="bookingStatusFilter" onchange="renderBookingsTable()">
+              <option value="all">Semua Status</option>
+              <option value="Dikonfirmasi">Terkonfirmasi</option>
+              <option value="Dibatalkan">Dibatalkan</option>
+            </select>
+            <button class="btn-toolbar" onclick="exportBookingsCSV()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Export CSV
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th><th>Customer</th><th>Jadwal</th><th>Coach</th><th>Lapangan</th><th>Harga</th><th>Status</th><th></th>
+                </tr>
+              </thead>
+              <tbody id="bookingsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════ REFUND CENTER ═══════ -->
+      <section class="page" id="page-refunds">
+        <div class="refund-banner">
+          <div>
+            <div class="refund-banner-value" id="refundTotalPending">Rp 0</div>
+            <div class="refund-banner-label">Total dana yang perlu ditransfer balik ke <span id="refundCountPending">0</span> pelanggan</div>
+          </div>
+          <div class="refund-tabs">
+            <div class="refund-tab active" id="refundTabPending" onclick="switchRefundTab('Diproses')">Tertunda</div>
+            <div class="refund-tab" id="refundTabDone" onclick="switchRefundTab('Selesai')">Selesai</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID Booking</th><th>Customer</th><th>Tgl Dibatalkan</th><th>Total Bayar</th><th>Nominal Refund</th><th>Status</th><th></th>
+                </tr>
+              </thead>
+              <tbody id="refundsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════ MEMBERSHIP ═══════ -->
+      <section class="page" id="page-membership">
+        <div class="dash-grid" style="grid-template-columns: 1fr 1.4fr;">
+          <div class="panel">
+            <div class="panel-head"><div class="panel-head-title">📦 Distribusi Paket</div></div>
+            <div class="hbar-list" id="tierDistribution"></div>
+            <div class="stat-strip" style="margin-top: 1.4rem;">
+              <div class="stat-mini">
+                <div class="stat-mini-value" id="totalMembershipRevenue">Rp 0</div>
+                <div class="stat-mini-label">Revenue Membership</div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="toolbar" style="margin-bottom: 1rem;">
+              <div class="search-input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line></svg>
+                <input type="text" class="search-input" id="memberSearch" placeholder="Cari nama atau email member..." oninput="renderMembershipTable()">
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Nama</th><th>Email</th><th>Paket</th><th>Bergabung</th></tr></thead>
+                <tbody id="membershipTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════ JADWAL LAPANGAN ═══════ -->
+      <section class="page" id="page-schedule">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-head-title">🗓️ Jadwal Lapangan Mendatang</div>
+              <div class="panel-head-sub" id="scheduleDateRange">—</div>
+            </div>
+            <div class="court-grid-tabs">
+              <div class="court-grid-tab active" id="tabSabtuFull" onclick="switchScheduleDay('Sabtu')">Sabtu</div>
+              <div class="court-grid-tab" id="tabMingguFull" onclick="switchScheduleDay('Minggu')">Minggu</div>
+            </div>
+          </div>
+          <div class="court-grid-wrap">
+            <div class="court-grid" id="scheduleGridFull" style="min-width: 760px;"></div>
+          </div>
+          <div class="cg-legend">
+            <div class="cg-legend-item"><span class="cg-legend-dot" style="background:rgba(232,25,46,0.5); border:1px solid rgba(232,25,46,0.6);"></span>Terisi (hover untuk detail)</div>
+            <div class="cg-legend-item"><span class="cg-legend-dot" style="background:rgba(255,255,255,0.02); border:1px solid var(--border);"></span>Kosong</div>
+            <div class="cg-legend-item"><span class="cg-legend-dot" style="background:rgba(255,255,255,0.015); border:1px solid var(--border);"></span>Dibatalkan</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════ PELANGGAN ═══════ -->
+      <section class="page" id="page-customers">
+        <div class="panel">
+          <div class="toolbar">
+            <div class="search-input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line></svg>
+              <input type="text" class="search-input" id="customerSearch" placeholder="Cari nama atau email pelanggan..." oninput="renderCustomersTable()">
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Nama</th><th>Email</th><th>Membership</th><th>Total Booking</th><th>Total Dibelanjakan</th></tr></thead>
+              <tbody id="customersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════ ANALITIK ═══════ -->
+      <section class="page" id="page-analytics">
+        <div class="stat-strip" style="margin-bottom: 1.2rem;">
+          <div class="stat-mini">
+            <div class="stat-mini-value" id="statTotalBookings">0</div>
+            <div class="stat-mini-label">Total Booking Sepanjang Waktu</div>
+          </div>
+          <div class="stat-mini">
+            <div class="stat-mini-value" id="statCancelRate">0%</div>
+            <div class="stat-mini-label">Tingkat Pembatalan</div>
+          </div>
+          <div class="stat-mini">
+            <div class="stat-mini-value" id="statAvgWeekly">0</div>
+            <div class="stat-mini-label">Rata-rata Booking / Minggu</div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom: 1.2rem;">
+          <div class="panel-head">
+            <div>
+              <div class="panel-head-title">📈 Tren Pendapatan — 8 Minggu Terakhir</div>
+              <div class="panel-head-sub">Booking lapangan + membership</div>
+            </div>
+          </div>
+          <div class="bar-chart" id="revenueBarChart"></div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="panel">
+            <div class="panel-head"><div class="panel-head-title">🏆 Popularitas Coach</div></div>
+            <div class="hbar-list" id="coachPopularity"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div class="panel-head-title">📍 Lapangan Terfavorit</div></div>
+            <div class="hbar-list" id="venuePopularity"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ MODAL: BATALKAN BOOKING (ADMIN) ════════════════ -->
+<div class="modal-overlay" id="adminCancelModal">
+  <div class="modal-box">
+    <div class="modal-title">Batalkan Booking Ini?</div>
+    <div class="modal-desc">Status akan diubah jadi <strong>Dibatalkan</strong> dan dana refund 30% akan tercatat untuk diproses manual.</div>
+    <div class="modal-detail-box" id="adminCancelDetail"></div>
+    <div class="modal-detail-row" style="background: rgba(201,168,76,0.06); border: 1px solid rgba(201,168,76,0.18); border-radius: 12px; padding: 0.8rem 1rem;">
+      <span style="color: var(--muted); font-size: 0.82rem;">Refund (30%)</span>
+      <strong id="adminCancelRefund" style="color: var(--gold);">Rp 0</strong>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn ghost" onclick="closeAdminCancelModal()">Batal</button>
+      <button class="modal-btn danger" id="adminCancelConfirmBtn" onclick="confirmAdminCancel()">Ya, Batalkan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ MODAL: TANDAI REFUND SELESAI ════════════════ -->
+<div class="modal-overlay" id="refundDoneModal">
+  <div class="modal-box">
+    <div class="modal-title">Tandai Refund Selesai?</div>
+    <div class="modal-desc">Pastikan kamu sudah benar-benar mentransfer dana ke pelanggan sebelum menandai ini selesai.</div>
+    <div class="modal-detail-box" id="refundDoneDetail"></div>
+    <div class="modal-actions">
+      <button class="modal-btn ghost" onclick="closeRefundDoneModal()">Batal</button>
+      <button class="modal-btn danger" id="refundDoneConfirmBtn" onclick="confirmRefundDone()" style="background: linear-gradient(135deg, var(--green), #3d9b7d);">Ya, Sudah Ditransfer</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastBox"><div class="toast-title" id="toastTitle"></div><div class="toast-msg" id="toastMsg"></div></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+  import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, where, getDocs, updateDoc, doc }
+    from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCfXn-e9QbeByLPMghFro9kGYt5zESfWho",
+    authDomain: "tennisprov3.firebaseapp.com",
+    projectId: "tennisprov3",
+    storageBucket: "tennisprov3.firebasestorage.app",
+    messagingSenderId: "1094208207912",
+    appId: "1:1094208207912:web:10e58644d3f2ec44d3c91d"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  window.db = db;
+  window.collection = collection;
+  window.addDoc = addDoc;
+  window.onSnapshot = onSnapshot;
+  window.query = query;
+  window.orderBy = orderBy;
+  window.where = where;
+  window.getDocs = getDocs;
+  window.updateDoc = updateDoc;
+  window.doc = doc;
+</script>
+<script src="admin.js"></script>
+</body>
+</html>
